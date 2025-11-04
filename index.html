@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数字宝贝整理小管家与学习任务评价</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "Comic Sans MS", Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6ab1f7 0%, #a2d6f9 100%);
+            min-height: 100vh;
+            padding: 10px;
+            color: #333;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        .floating-file {
+            position: absolute;
+            font-size: 18px;
+            color: rgba(45, 140, 240, 0.7);
+            z-index: 0;
+            animation: float 8s infinite ease-in-out;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin: 0 auto 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4a6baf 0%, #3a5a9f 100%);
+            color: white;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .game-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 10px;
+            background-color: #e8f4fd;
+        }
+        
+        .level-selector {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .level-btn {
+            background-color: #4a6baf;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .level-btn:hover {
+            background-color: #3a5a9f;
+        }
+        
+        .level-btn.active {
+            background-color: #ff9800;
+        }
+        
+        .progress-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .score {
+            font-size: 14px;
+            background-color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            min-width: 100px;
+            text-align: center;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4a6baf, #3a5a9f);
+            width: 0%;
+            transition: width 0.5s;
+        }
+        
+        .instructions {
+            background-color: #e8f4fd;
+            padding: 8px 12px;
+            border-bottom: 2px dashed #a8d1ff;
+            font-size: 14px;
+        }
+        
+        .feedback {
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 8px;
+            margin: 8px 12px;
+        }
+        
+        .game-area {
+            display: flex;
+            padding: 10px;
+            gap: 10px;
+            min-height: 450px;
+        }
+        
+        .files-section {
+            flex: 1;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            border: 2px dashed #a5d6a7;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .folders-section {
+            flex: 2;
+            background-color: #e8f4fd;
+            border-radius: 8px;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 16px;
+            color: #4a6baf;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #a8d1ff;
+        }
+        
+        .files-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            overflow-y: auto;
+            padding: 5px;
+            flex: 1;
+        }
+        
+        .file {
+            width: 80px;
+            height: 90px;
+            background-color: white;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            padding: 5px;
+            border: 2px solid transparent;
+        }
+        
+        .file:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            border-color: #4a6baf;
+        }
+        
+        .file.dragging {
+            opacity: 0.7;
+            transform: scale(0.95);
+        }
+        
+        .file-icon {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .file-name {
+            font-size: 10px;
+            text-align: center;
+            word-break: break-word;
+            line-height: 1.2;
+        }
+        
+        .folder {
+            background-color: white;
+            border-radius: 8px;
+            padding: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            border: 2px solid #a8d1ff;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .folder.drag-over {
+            background-color: #f0fff0;
+            border-color: #7bc47f;
+            transform: scale(1.02);
+        }
+        
+        .folder-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .folder-icon {
+            font-size: 20px;
+            margin-right: 8px;
+        }
+        
+        .folder-name {
+            font-size: 14px;
+            font-weight: bold;
+            color: #4a6baf;
+        }
+        
+        .folder-content {
+            min-height: 120px;
+            border: 2px dashed #ccc;
+            border-radius: 6px;
+            padding: 6px;
+            transition: all 0.3s;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-content: flex-start;
+            flex: 1;
+        }
+        
+        .folder-content.drag-over {
+            border-color: #7bc47f;
+            background-color: rgba(123, 196, 127, 0.1);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            padding: 10px;
+            background-color: #f0f7ff;
+            border-top: 2px dashed #a8d1ff;
+        }
+        
+        button {
+            background-color: #4a6baf;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:hover {
+            background-color: #3a5a9f;
+            transform: translateY(-2px);
+        }
+        
+        .file.correct {
+            border: 2px solid #4CAF50;
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+        
+        @keyframes success {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .success-animation {
+            animation: success 0.5s ease;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: #f00;
+            opacity: 0.7;
+        }
+        
+        @media (max-width: 900px) {
+            .folders-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-area {
+                flex-direction: column;
+            }
+            
+            .game-info {
+                flex-direction: column;
+            }
+        }
+        
+        /* 任务单与评价单样式 */
+        .task-evaluation-container {
+            padding: 20px;
+        }
+        
+        .avatar {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 15px;
+            background-color: #ffd166;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background-color: #e6f7ff;
+            border-radius: 15px;
+            padding: 5px;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background-color: #2d8cf0;
+            color: white;
+        }
+        
+        .content {
+            display: none;
+            padding: 20px;
+            background-color: #f9fdff;
+            border-radius: 15px;
+            min-height: 400px;
+        }
+        
+        .content.active {
+            display: block;
+        }
+        
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .task-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            border: 2px solid #e6f7ff;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .task-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .task-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .task-icon {
+            font-size: 40px;
+            margin-right: 15px;
+        }
+        
+        .task-title {
+            font-weight: bold;
+            color: #2d8cf0;
+            font-size: 22px;
+        }
+        
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+        
+        .checkbox-container:hover {
+            background-color: #f0f9ff;
+        }
+        
+        .checkbox-container input {
+            margin-right: 12px;
+            transform: scale(1.5);
+        }
+        
+        .checkbox-container label {
+            font-size: 18px;
+            flex: 1;
+        }
+        
+        .file-types {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f0f9ff;
+            border-radius: 8px;
+        }
+        
+        .file-type {
+            text-align: center;
+            padding: 5px;
+        }
+        
+        .file-type-icon {
+            font-size: 30px;
+            display: block;
+        }
+        
+        .file-type-name {
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .stars {
+            display: flex;
+            justify-content: center;
+            margin: 25px 0;
+        }
+        
+        .star {
+            font-size: 50px;
+            color: #ddd;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .star.active {
+            color: #ffc107;
+            text-shadow: 0 0 15px rgba(255, 193, 7, 0.7);
+            transform: scale(1.1);
+        }
+        
+        .star:hover {
+            transform: scale(1.2);
+        }
+        
+        .emotion-selector {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+        
+        .emotion {
+            text-align: center;
+            cursor: pointer;
+            padding: 15px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .emotion:hover {
+            background-color: #e6f7ff;
+        }
+        
+        .emotion.active {
+            background-color: #cceeff;
+            border: 2px solid #2d8cf0;
+        }
+        
+        .emotion-icon {
+            font-size: 50px;
+            margin-bottom: 8px;
+        }
+        
+        .button {
+            display: block;
+            width: 200px;
+            margin: 20px auto;
+            padding: 12px;
+            background-color: #2d8cf0;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .button:hover {
+            background-color: #1e7ae6;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .success-message {
+            text-align: center;
+            color: #52c41a;
+            font-weight: bold;
+            margin: 15px 0;
+            display: none;
+            font-size: 18px;
+        }
+        
+        @media (max-width: 768px) {
+            .task-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .emotion-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .emotion {
+                width: 80%;
+                margin-bottom: 10px;
+            }
+            
+            .star {
+                font-size: 40px;
+                margin: 0 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 浮动文件类型元素 -->
+    <div class="floating-file" style="top: 5%; left: 5%;">📷 .jpg</div>
+    <div class="floating-file" style="top: 10%; left: 90%;">📷 .jpeg</div>
+    <div class="floating-file" style="top: 20%; left: 8%;">🖼️ .png</div>
+    <div class="floating-file" style="top: 30%; left: 85%;">🎵 .mp3</div>
+    <div class="floating-file" style="top: 40%; left: 10%;">🎵 .wav</div>
+    <div class="floating-file" style="top: 50%; left: 92%;">🎵 .wma</div>
+    <div class="floating-file" style="top: 60%; left: 5%;">🎥 .mp4</div>
+    <div class="floating-file" style="top: 70%; left: 88%;">🎥 .avi</div>
+    <div class="floating-file" style="top: 80%; left: 12%;">🎥 .mpg</div>
+    <div class="floating-file" style="top: 15%; left: 80%;">📄 .docx</div>
+    <div class="floating-file" style="top: 25%; left: 15%;">📄 .doc</div>
+    <div class="floating-file" style="top: 85%; left: 85%;">📄 .txt</div>
+
+    <!-- 数字宝贝整理小管家 -->
+    <div class="container">
+        <header>
+            <h1>数字宝贝整理小管家</h1>
+            <div class="subtitle">帮数字宝贝找到它们的家，做个整理小能手！</div>
+        </header>
+        
+        <div class="game-info">
+            <div class="level-selector">
+                <button class="level-btn active" data-level="1">第一关：按类型分类</button>
+                <button class="level-btn" data-level="2">第二关：按内容分类</button>
+                <button class="level-btn" data-level="3">第三关：混合分类</button>
+            </div>
+            
+            <div class="progress-info">
+                <div class="score">已整理: <span id="score">0</span>/<span id="total">0</span></div>
+                <div class="progress-bar">
+                    <div class="progress" id="progress-bar"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <p>📝 <strong>游戏说明：</strong> 将左侧的"数字宝贝"拖拽到右侧正确的文件夹中。</p>
+            <p id="level-instruction">🎯 <strong>分类方法：</strong> 按文件类型分类 - 图片、声音、视频、文字</p>
+        </div>
+        
+        <div class="feedback" id="feedback">
+            开始整理吧！把数字宝贝拖到正确的家里！
+        </div>
+        
+        <div class="game-area">
+            <div class="files-section">
+                <div class="section-title">待整理的数字宝贝</div>
+                <div class="files-container" id="files-container">
+                    <!-- 文件将通过JavaScript动态生成 -->
+                </div>
+            </div>
+            
+            <div class="folders-section" id="folders-section">
+                <!-- 文件夹将通过JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button id="reset-btn">重新开始</button>
+            <button id="check-btn">检查答案</button>
+            <button id="hint-btn">提示</button>
+        </div>
+    </div>
+
+    <!-- 任务单与评价单 -->
+    <div class="container task-evaluation-container">
+        <header>
+            <div class="avatar">📁</div>
+            <h1>整理信息资源</h1>
+            <p>学习任务单与评价单</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="task">学习任务单</div>
+            <div class="tab" data-tab="evaluation">学习评价单</div>
+        </div>
+        
+        <div class="content active" id="task">
+            <h2>📝 我的学习任务</h2>
+            
+            <div class="task-grid">
+                <div class="task-card">
+                    <div class="task-header">
+                        <div class="task-icon">🎮</div>
+                        <div class="task-title">数字宝贝整理小管家</div>
+                    </div>
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="task1">
+                        <label for="task1">完成第一关：按类型分类</label>
+                    </div>
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="task2">
+                        <label for="task2">完成第二关：按内容分类</label>
+                    </div>
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="task3">
+                        <label for="task3">完成第三关：混合分类</label>
+                    </div>
+                    
+                    <div class="file-types">
+                        <div class="file-type">
+                            <span class="file-type-icon">📷</span>
+                            <span class="file-type-name">图片</span>
+                        </div>
+                        <div class="file-type">
+                            <span class="file-type-icon">🎵</span>
+                            <span class="file-type-name">音频</span>
+                        </div>
+                        <div class="file-type">
+                            <span class="file-type-icon">🎥</span>
+                            <span class="file-type-name">视频</span>
+                        </div>
+                        <div class="file-type">
+                            <span class="file-type-icon">📄</span>
+                            <span class="file-type-name">文档</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="task-card">
+                    <div class="task-header">
+                        <div class="task-icon">🔍</div>
+                        <div class="task-title">寻宝挑战</div>
+                    </div>
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="task4">
+                        <label for="task4">找到八达岭长城图片</label>
+                    </div>
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="task5">
+                        <label for="task5">找到24式太极拳音乐</label>
+                    </div>
+                    
+                    <div class="file-types">
+                        <div class="file-type">
+                            <span class="file-type-icon">🏞️</span>
+                            <span class="file-type-name">祖国山河</span>
+                        </div>
+                        <div class="file-type">
+                            <span class="file-type-icon">🥋</span>
+                            <span class="file-type-name">传统武术</span>
+                        </div>
+                        <div class="file-type">
+                            <span class="file-type-icon">🎎</span>
+                            <span class="file-type-name">传统节日</span>
+                        </div>
+                        <div class="file-type">
+                            <span class="file-type-icon">👘</span>
+                            <span class="file-type-name">传统服饰</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="task-card">
+                    <div class="task-header">
+                        <div class="task-icon">📚</div>
+                        <div class="task-title">学习成果</div>
+                    </div>
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="task6">
+                        <label for="task6">认识4种文件类型</label>
+                    </div>
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="task7">
+                        <label for="task7">学会3种分类方法</label>
+                    </div>
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="task8">
+                        <label for="task8">能帮老师快速找素材</label>
+                    </div>
+                    
+                    <div class="file-types">
+                        <div class="file-type">
+                            <span class="file-type-icon">📂</span>
+                            <span class="file-type-name">按类型</span>
+                        </div>
+                        <div class="file-type">
+                            <span class="file-type-icon">🗂️</span>
+                            <span class="file-type-name">按内容</span>
+                        </div>
+                        <div class="file-type">
+                            <span class="file-type-icon">📁</span>
+                            <span class="file-type-name">混合分类</span>
+                        </div>
+                        <div class="file-type">
+                            <span class="file-type-icon">🔍</span>
+                            <span class="file-type-name">快速查找</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress" id="task-progress"></div>
+            </div>
+            
+            <button class="button" id="check-tasks">检查任务完成情况</button>
+            <div class="success-message" id="task-success">太棒了！你完成了所有任务！</div>
+        </div>
+        
+        <div class="content" id="evaluation">
+            <h2>⭐ 学习评价单</h2>
+            
+            <h3>1. 今天的课程你喜欢吗？</h3>
+            <div class="emotion-selector">
+                <div class="emotion" data-emotion="love">
+                    <div class="emotion-icon">😍</div>
+                    <div>非常喜欢</div>
+                </div>
+                <div class="emotion" data-emotion="like">
+                    <div class="emotion-icon">😊</div>
+                    <div>喜欢</div>
+                </div>
+                <div class="emotion" data-emotion="ok">
+                    <div class="emotion-icon">😐</div>
+                    <div>一般</div>
+                </div>
+                <div class="emotion" data-emotion="dislike">
+                    <div class="emotion-icon">😞</div>
+                    <div>不喜欢</div>
+                </div>
+            </div>
+            
+            <h3>2. 你觉得今天的学习内容难吗？</h3>
+            <div class="emotion-selector">
+                <div class="emotion" data-difficulty="easy">
+                    <div class="emotion-icon">😄</div>
+                    <div>很简单</div>
+                </div>
+                <div class="emotion" data-difficulty="normal">
+                    <div class="emotion-icon">🙂</div>
+                    <div>一般</div>
+                </div>
+                <div class="emotion" data-difficulty="hard">
+                    <div class="emotion-icon">😅</div>
+                    <div>有点难</div>
+                </div>
+                <div class="emotion" data-difficulty="very-hard">
+                    <div class="emotion-icon">😰</div>
+                    <div>很难</div>
+                </div>
+            </div>
+            
+            <h3>3. 请评价自己的表现：</h3>
+            <div class="task-card">
+                <div class="task-title" style="text-align: center; margin-bottom: 15px;">数字宝贝整理小管家表现</div>
+                <div class="stars">
+                    <div class="star" data-rating="1">★</div>
+                    <div class="star" data-rating="2">★</div>
+                    <div class="star" data-rating="3">★</div>
+                    <div class="star" data-rating="4">★</div>
+                    <div class="star" data-rating="5">★</div>
+                </div>
+            </div>
+            
+            <div class="task-card">
+                <div class="task-title" style="text-align: center; margin-bottom: 15px;">寻宝挑战表现</div>
+                <div class="stars">
+                    <div class="star" data-rating="1">★</div>
+                    <div class="star" data-rating="2">★</div>
+                    <div class="star" data-rating="3">★</div>
+                    <div class="star" data-rating="4">★</div>
+                    <div class="star" data-rating="5">★</div>
+                </div>
+            </div>
+            
+            <div class="task-card">
+                <div class="task-title" style="text-align: center; margin-bottom: 15px;">文件分类掌握程度</div>
+                <div class="stars">
+                    <div class="star" data-rating="1">★</div>
+                    <div class="star" data-rating="2">★</div>
+                    <div class="star" data-rating="3">★</div>
+                    <div class="star" data-rating="4">★</div>
+                    <div class="star" data-rating="5">★</div>
+                </div>
+            </div>
+            
+            <button class="button" id="submit-evaluation">提交评价</button>
+            <div class="success-message" id="eval-success">评价提交成功！你是整理小能手！</div>
+        </div>
+    </div>
+
+    <div class="celebration" id="celebration"></div>
+
+    <script>
+        // 数字宝贝整理小管家游戏逻辑
+        const levels = {
+            1: {
+                name: "第一关：按类型分类",
+                instruction: "🎯 <strong>分类方法：</strong> 按文件类型分类 - 图片、声音、视频、文字",
+                folders: [
+                    { type: "image", name: "图片宝贝的家", icon: "🖼️" },
+                    { type: "audio", name: "声音宝贝的家", icon: "🎵" },
+                    { type: "video", name: "视频宝贝的家", icon: "📹" },
+                    { type: "text", name: "文字宝贝的家", icon: "📝" }
+                ],
+                files: [
+                    { id: 1, name: "春节图片.jpg", type: "image", icon: "🖼️" },
+                    { id: 2, name: "传统音乐.mp3", type: "audio", icon: "🎵" },
+                    { id: 3, name: "节日视频.mp4", type: "video", icon: "📹" },
+                    { id: 4, name: "传统故事.txt", type: "text", icon: "📝" },
+                    { id: 5, name: "汉服照片.png", type: "image", icon: "🖼️" },
+                    { id: 6, name: "戏曲片段.avi", type: "video", icon: "📹" },
+                    { id: 7, name: "古诗词.docx", type: "text", icon: "📝" },
+                    { id: 8, name: "民乐演奏.wav", type: "audio", icon: "🎵" },
+                    { id: 9, name: "传统美食.jpg", type: "image", icon: "🖼️" },
+                    { id: 10, name: "节日介绍.txt", type: "text", icon: "📝" }
+                ]
+            },
+            2: {
+                name: "第二关：按内容分类",
+                instruction: "🎯 <strong>分类方法：</strong> 按文件内容分类 - 传统服饰、传统节日、传统民俗、传统戏曲、传统饮食",
+                folders: [
+                    { type: "clothing", name: "传统服饰", icon: "👘" },
+                    { type: "festival", name: "传统节日", icon: "🎆" },
+                    { type: "custom", name: "传统民俗", icon: "🎎" },
+                    { type: "opera", name: "传统戏曲", icon: "🎭" },
+                    { type: "food", name: "传统饮食", icon: "🍜" }
+                ],
+                files: [
+                    { id: 1, name: "汉服介绍.txt", type: "clothing", icon: "📝" },
+                    { id: 2, name: "春节习俗.mp3", type: "festival", icon: "🎵" },
+                    { id: 3, name: "舞龙表演.mp4", type: "custom", icon: "📹" },
+                    { id: 4, name: "京剧脸谱.jpg", type: "opera", icon: "🖼️" },
+                    { id: 5, name: "饺子制作.jpg", type: "food", icon: "🖼️" },
+                    { id: 6, name: "中秋月饼.png", type: "festival", icon: "🖼️" },
+                    { id: 7, name: "唐装展示.avi", type: "clothing", icon: "📹" },
+                    { id: 8, name: "茶道文化.txt", type: "custom", icon: "📝" },
+                    { id: 9, name: "粤剧选段.wav", type: "opera", icon: "🎵" },
+                    { id: 10, name: "粽子制作.mp4", type: "food", icon: "📹" },
+                    { id: 11, name: "旗袍样式.jpg", type: "clothing", icon: "🖼️" },
+                    { id: 12, name: "元宵节介绍.txt", type: "festival", icon: "📝" }
+                ]
+            },
+            3: {
+                name: "第三关：混合分类",
+                instruction: "🎯 <strong>分类方法：</strong> 先按内容分类，再按类型分类",
+                folders: [
+                    { type: "clothing-image", name: "传统服饰-图片", icon: "👘" },
+                    { type: "clothing-text", name: "传统服饰-文字", icon: "👘" },
+                    { type: "festival-audio", name: "传统节日-声音", icon: "🎆" },
+                    { type: "festival-video", name: "传统节日-视频", icon: "🎆" },
+                    { type: "custom-text", name: "传统民俗-文字", icon: "🎎" },
+                    { type: "custom-video", name: "传统民俗-视频", icon: "🎎" },
+                    { type: "opera-image", name: "传统戏曲-图片", icon: "🎭" },
+                    { type: "opera-audio", name: "传统戏曲-声音", icon: "🎭" },
+                    { type: "food-image", name: "传统饮食-图片", icon: "🍜" },
+                    { type: "food-video", name: "传统饮食-视频", icon: "🍜" }
+                ],
+                files: [
+                    { id: 1, name: "汉服款式.jpg", type: "clothing-image", icon: "🖼️" },
+                    { id: 2, name: "汉服历史.txt", type: "clothing-text", icon: "📝" },
+                    { id: 3, name: "春节歌曲.mp3", type: "festival-audio", icon: "🎵" },
+                    { id: 4, name: "元宵灯会.mp4", type: "festival-video", icon: "📹" },
+                    { id: 5, name: "民间习俗.txt", type: "custom-text", icon: "📝" },
+                    { id: 6, name: "龙舟比赛.avi", type: "custom-video", icon: "📹" },
+                    { id: 7, name: "京剧脸谱.png", type: "opera-image", icon: "🖼️" },
+                    { id: 8, name: "黄梅戏选段.wav", type: "opera-audio", icon: "🎵" },
+                    { id: 9, name: "传统糕点.jpg", type: "food-image", icon: "🖼️" },
+                    { id: 10, name: "烹饪教学.mp4", type: "food-video", icon: "📹" },
+                    { id: 11, name: "唐装演变.txt", type: "clothing-text", icon: "📝" },
+                    { id: 12, name: "中秋传说.mp3", type: "festival-audio", icon: "🎵" },
+                    { id: 13, name: "民间艺术.doc", type: "custom-text", icon: "📝" },
+                    { id: 14, name: "川剧变脸.png", type: "opera-image", icon: "🖼️" },
+                    { id: 15, name: "八大菜系介绍.avi", type: "food-video", icon: "📹" }
+                ]
+            }
+        };
+
+        // DOM元素
+        const filesContainer = document.getElementById('files-container');
+        const foldersSection = document.getElementById('folders-section');
+        const levelInstruction = document.getElementById('level-instruction');
+        const scoreElement = document.getElementById('score');
+        const totalElement = document.getElementById('total');
+        const progressBar = document.getElementById('progress-bar');
+        const feedbackElement = document.getElementById('feedback');
+        const resetButton = document.getElementById('reset-btn');
+        const checkButton = document.getElementById('check-btn');
+        const hintButton = document.getElementById('hint-btn');
+        const levelButtons = document.querySelectorAll('.level-btn');
+        const celebrationElement = document.getElementById('celebration');
+
+        // 游戏状态
+        let currentLevel = 1;
+        let score = 0;
+        const placedFiles = new Map();
+
+        // 初始化游戏
+        function initGame(level) {
+            currentLevel = level;
+            const levelData = levels[currentLevel];
+            
+            // 更新关卡按钮状态
+            levelButtons.forEach(btn => {
+                if (parseInt(btn.dataset.level) === currentLevel) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // 更新关卡说明
+            levelInstruction.innerHTML = levelData.instruction;
+            
+            // 清空文件区域
+            filesContainer.innerHTML = '';
+            
+            // 清空文件夹区域
+            foldersSection.innerHTML = '';
+            
+            // 重置分数
+            score = 0;
+            scoreElement.textContent = score;
+            totalElement.textContent = levelData.files.length;
+            progressBar.style.width = '0%';
+            placedFiles.clear();
+            
+            // 创建文件夹
+            levelData.folders.forEach(folder => {
+                const folderElement = document.createElement('div');
+                folderElement.className = 'folder';
+                
+                folderElement.innerHTML = `
+                    <div class="folder-header">
+                        <div class="folder-icon">${folder.icon}</div>
+                        <div class="folder-name">${folder.name}</div>
+                    </div>
+                    <div class="folder-content" data-type="${folder.type}" id="${folder.type}-folder">
+                    </div>
+                `;
+                
+                foldersSection.appendChild(folderElement);
+                
+                // 添加拖拽事件监听
+                const folderContent = folderElement.querySelector('.folder-content');
+                folderContent.addEventListener('dragover', handleDragOver);
+                folderContent.addEventListener('dragenter', handleDragEnter);
+                folderContent.addEventListener('dragleave', handleDragLeave);
+                folderContent.addEventListener('drop', handleDrop);
+            });
+            
+            // 创建文件元素
+            levelData.files.forEach(file => {
+                const fileElement = document.createElement('div');
+                fileElement.className = 'file';
+                fileElement.draggable = true;
+                fileElement.dataset.id = file.id;
+                fileElement.dataset.type = file.type;
+                
+                fileElement.innerHTML = `
+                    <div class="file-icon">${file.icon}</div>
+                    <div class="file-name">${file.name}</div>
+                `;
+                
+                filesContainer.appendChild(fileElement);
+                
+                // 添加拖拽事件监听
+                fileElement.addEventListener('dragstart', handleDragStart);
+                fileElement.addEventListener('dragend', handleDragEnd);
+            });
+            
+            // 重置反馈
+            updateFeedback("开始整理吧！把数字宝贝拖到正确的家里！", "default");
+        }
+
+        // 拖拽事件处理函数
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.dataset.id);
+            e.dataTransfer.effectAllowed = 'move';
+            e.target.classList.add('dragging');
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDragEnter(e) {
+            e.preventDefault();
+            e.target.classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            e.target.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.target.classList.remove('drag-over');
+            
+            const fileId = e.dataTransfer.getData('text/plain');
+            const fileElement = document.querySelector(`.file[data-id="${fileId}"]`);
+            const fileType = fileElement.dataset.type;
+            const folderType = e.target.dataset.type;
+            
+            // 检查是否已放置过此文件
+            if (placedFiles.has(fileId)) {
+                updateFeedback("这个数字宝贝已经找到家啦！试试其他的吧！", "warning");
+                return;
+            }
+            
+            // 检查文件类型与文件夹是否匹配
+            if (fileType === folderType) {
+                // 正确分类
+                const newFileElement = fileElement.cloneNode(true);
+                newFileElement.classList.remove('dragging');
+                newFileElement.classList.add('correct');
+                newFileElement.draggable = false;
+                newFileElement.style.cursor = 'default';
+                
+                e.target.appendChild(newFileElement);
+                fileElement.style.visibility = 'hidden';
+                
+                placedFiles.set(fileId, folderType);
+                score++;
+                scoreElement.textContent = score;
+                progressBar.style.width = `${(score / levels[currentLevel].files.length) * 100}%`;
+                
+                updateFeedback("太棒了！这个数字宝贝找到了正确的家！", "success");
+                newFileElement.classList.add('success-animation');
+                
+                // 检查是否完成所有分类
+                if (score === levels[currentLevel].files.length) {
+                    setTimeout(() => {
+                        updateFeedback(`恭喜你！完成了第${currentLevel}关！你是整理小能手！`, "success");
+                        showCelebration();
+                        
+                        // 自动勾选对应关卡的任务
+                        if (currentLevel === 1) document.getElementById('task1').checked = true;
+                        if (currentLevel === 2) document.getElementById('task2').checked = true;
+                        if (currentLevel === 3) document.getElementById('task3').checked = true;
+                    }, 500);
+                }
+            } else {
+                // 错误分类
+                updateFeedback("再想想，这个数字宝贝应该住在哪个家呢？", "error");
+                
+                // 添加错误动画
+                fileElement.classList.add('shake');
+                setTimeout(() => {
+                    fileElement.classList.remove('shake');
+                }, 500);
+            }
+        }
+
+        // 更新反馈信息
+        function updateFeedback(message, type) {
+            feedbackElement.textContent = message;
+            
+            // 重置所有反馈类型样式
+            feedbackElement.className = 'feedback';
+            
+            // 添加对应类型的样式
+            if (type) {
+                feedbackElement.classList.add(type);
+            }
+        }
+
+        // 显示庆祝效果
+        function showCelebration() {
+            celebrationElement.style.display = 'block';
+            celebrationElement.innerHTML = '';
+            
+            // 创建彩色纸屑效果
+            for (let i = 0; i < 200; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                
+                // 随机颜色
+                const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#ffda79', '#a77dc2', '#ff8c42'];
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                // 随机位置和动画
+                confetti.style.left = `${Math.random() * 100}%`;
+                confetti.style.top = `${Math.random() * 100}%`;
+                confetti.style.animation = `fall ${Math.random() * 3 + 2}s linear forwards`;
+                
+                celebrationElement.appendChild(confetti);
+            }
+            
+            // 添加下落动画样式
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fall {
+                    0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+                    100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+                }
+            `;
+            celebrationElement.appendChild(style);
+            
+            // 5秒后隐藏庆祝效果
+            setTimeout(() => {
+                celebrationElement.style.display = 'none';
+            }, 5000);
+        }
+
+        // 检查答案
+        function checkAnswer() {
+            const levelData = levels[currentLevel];
+            let correctCount = 0;
+            
+            // 检查每个已放置的文件是否正确
+            placedFiles.forEach((folderType, fileId) => {
+                const file = levelData.files.find(f => f.id === parseInt(fileId));
+                if (file && file.type === folderType) {
+                    correctCount++;
+                }
+            });
+            
+            // 计算正确率
+            const accuracy = Math.round((correctCount / placedFiles.size) * 100) || 0;
+            
+            if (placedFiles.size === 0) {
+                updateFeedback("你还没有整理任何数字宝贝呢！", "warning");
+            } else if (accuracy === 100) {
+                updateFeedback(`太棒了！你已经正确整理了${placedFiles.size}个数字宝贝！`, "success");
+            } else {
+                updateFeedback(`你已经整理了${placedFiles.size}个数字宝贝，其中${correctCount}个是正确的。再检查一下吧！`, "error");
+            }
+        }
+
+        // 显示提示
+        function showHint() {
+            const levelData = levels[currentLevel];
+            
+            // 找到第一个未放置的文件
+            let unplacedFile = null;
+            for (const file of levelData.files) {
+                if (!placedFiles.has(file.id.toString())) {
+                    unplacedFile = file;
+                    break;
+                }
+            }
+            
+            if (unplacedFile) {
+                // 找到正确的文件夹
+                const correctFolder = levelData.folders.find(folder => folder.type === unplacedFile.type);
+                
+                if (correctFolder) {
+                    updateFeedback(`提示：${unplacedFile.name} 应该放到 ${correctFolder.name} 里哦！`, "success");
+                    
+                    // 高亮提示的文件夹
+                    const folderElement = document.getElementById(`${correctFolder.type}-folder`).closest('.folder');
+                    folderElement.classList.add('highlight');
+                    setTimeout(() => {
+                        folderElement.classList.remove('highlight');
+                    }, 3000);
+                }
+            } else {
+                updateFeedback("所有数字宝贝都已经找到家了！", "success");
+            }
+        }
+
+        // 事件监听
+        resetButton.addEventListener('click', () => initGame(currentLevel));
+        checkButton.addEventListener('click', checkAnswer);
+        hintButton.addEventListener('click', showHint);
+
+        // 关卡切换事件
+        levelButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const level = parseInt(btn.dataset.level);
+                initGame(level);
+            });
+        });
+
+        // 任务单与评价单逻辑
+        // 切换标签页
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab).classList.add('active');
+            });
+        });
+        
+        // 星星评分
+        document.querySelectorAll('.stars').forEach(starsContainer => {
+            const stars = starsContainer.querySelectorAll('.star');
+            stars.forEach(star => {
+                star.addEventListener('click', function() {
+                    const rating = parseInt(this.dataset.rating);
+                    stars.forEach((s, index) => {
+                        if (index < rating) {
+                            s.classList.add('active');
+                        } else {
+                            s.classList.remove('active');
+                        }
+                    });
+                });
+            });
+        });
+        
+        // 表情选择
+        document.querySelectorAll('.emotion').forEach(emotion => {
+            emotion.addEventListener('click', function() {
+                // 移除同一组中其他表情的active状态
+                const parent = this.parentElement;
+                parent.querySelectorAll('.emotion').forEach(e => e.classList.remove('active'));
+                
+                // 为当前表情添加active状态
+                this.classList.add('active');
+            });
+        });
+        
+        // 任务完成检查
+        document.getElementById('check-tasks').addEventListener('click', function() {
+            const checkboxes = document.querySelectorAll('#task input[type="checkbox"]');
+            let completed = 0;
+            
+            checkboxes.forEach(checkbox => {
+                if (checkbox.checked) completed++;
+            });
+            
+            const progress = (completed / checkboxes.length) * 100;
+            document.getElementById('task-progress').style.width = `${progress}%`;
+            
+            if (completed === checkboxes.length) {
+                document.getElementById('task-success').style.display = 'block';
+            }
+        });
+        
+        // 提交评价
+        document.getElementById('submit-evaluation').addEventListener('click', function() {
+            document.getElementById('eval-success').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('eval-success').style.display = 'none';
+            }, 3000);
+        });
+
+        // 初始化游戏
+        initGame(1);
+    </script>
+</body>
+</html>
